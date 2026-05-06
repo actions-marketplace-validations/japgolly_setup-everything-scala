@@ -11,10 +11,12 @@ jobs:
     steps:
 
       - name: Checkout
-        uses: actions/checkout@v2
+        uses: actions/checkout@v6
 
       - name: Install
         uses: ./
+        with:
+          jsdom-version: 20.0.3
 
       - name: Test
         run: cd test && sbt++field scala2 test

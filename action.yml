@@ -139,6 +139,10 @@ inputs:
       Extra content to take into account in the Ammonite cache key. Same format as extraHashedContent.
     default: ''
 
+  coursier-version:
+    description: 'Coursier version to install'
+    required: false
+
   firefox-version:
     description: 'The Firefox version to install and use. Examples: 84.0, 84.0.1, latest-esr'
     required: false
@@ -159,11 +163,6 @@ inputs:
     required: false
     default: 'latest'
 
-  node-always-auth:
-    description: 'Set always-auth in npmrc'
-    required: false
-    default: 'false'
-
   node-architecture:
     description: 'Target architecture for Node to use. Examples: x86, x64. Will use system architecture by default.'
     required: false
@@ -181,8 +180,20 @@ inputs:
     required: false
     default: 'false'
 
+  node-mirror:
+    description: 'Optional mirror to download binaries from. Artifacts need to match the official Node.js'
+    required: false
+
+  node-mirror-token:
+    description: 'Optional mirror token. The token will be used as a bearer token in the Authorization header'
+    required: false
+
   node-registry-url:
     description: 'Optional registry to set up for auth. Will set the registry in a project level .npmrc and .yarnrc file, and set up auth to read in from env.NODE_AUTH_TOKEN'
+    required: false
+
+  node-package-manager-cache:
+    description: 'Controls automatic caching for npm. By default, caching for npm is enabled if either the devEngines.packageManager field or the top-level packageManager field in package.json specifies npm and no explicit cache input is provided. To disable automatic caching for npm, set package-manager-cache to false.'
     required: false
 
   node-scope:
@@ -199,6 +210,10 @@ inputs:
     required: false
     default: '16'
 
+  node-version-file:
+    description: 'File containing the version Spec of the version to use.  Examples: package.json, .nvmrc, .node-version, .tool-versions. If node-version and node-version-file are both provided the action will use version from node-version.'
+    required: false
+
   source-map-support-version:
     description: 'The source-map-support version to install.'
     required: false
@@ -210,20 +225,24 @@ runs:
   steps:
 
     - name: Setup Java and Scala
-      uses: coursier/setup-action@v1.2.0-M2
+      uses: coursier/setup-action@v3
       with:
         apps: ${{ inputs.coursier-apps }}
         jvm: ${{ inputs.java-version }}
+        version: ${{ inputs.coursier-version }}
 
     - name: Setup Node
-      uses: actions/setup-node@v2
+      uses: actions/setup-node@v6
       with:
-        always-auth: ${{ inputs.node-always-auth }}
         architecture: ${{ inputs.node-architecture }}
         cache: ${{ inputs.node-cache }}
         cache-dependency-path: ${{ inputs.node-cache-dependency-path }}
         check-latest: ${{ inputs.node-check-latest }}
+        mirror: ${{ inputs.node-mirror }}
+        mirror-token: ${{ inputs.node-mirror-token }}
         node-version: ${{ inputs.node-version }}
+        node-version-file: ${{ inputs.node-version-file }}
+        package-manager-cache: ${{ inputs.node-package-manager-cache }}
         registry-url: ${{ inputs.node-registry-url }}
         scope: ${{ inputs.node-scope }}
         token: ${{ inputs.node-token }}
@@ -256,7 +275,7 @@ runs:
       uses: japgolly/setup-scala-util@v1.1
 
     - name: Cache sbt
-      uses: coursier/cache-action@v6.3
+      uses: coursier/cache-action@v8.1
       with:
         ammoniteScripts: ${{ inputs.coursier-cache-ammoniteScripts }}
         extraAmmoniteHashedContent: ${{ inputs.coursier-cache-extraAmmoniteHashedContent }}
